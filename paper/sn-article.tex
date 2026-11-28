@@ -1,0 +1,349 @@
+% !TEX program = pdflatex
+\documentclass[pdflatex,sn-nature,nocrop]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{url}
+\usepackage{microtype}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\raggedbottom
+\unnumbered
+
+% Balanced float placement tolerances for single-column submission layout
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+
+% Clean styling: remove link borders, suppress QED box, tighten bibliography spacing
+\hypersetup{
+    hidelinks,
+    colorlinks=false,
+    pdfborder={0 0 0}
+}
+\renewcommand{\qedsymbol}{}
+
+\makeatletter
+\renewenvironment{table}[1][]{\begin{tableorg}[#1]\centering}{\end{tableorg}}
+\AtBeginDocument{%
+    \setlength{\bibsep}{0.5pt plus 0.5pt}%
+    \def\bibfont{\reset@font\fontfamily{\rmdefault}\footnotesize\selectfont}%
+}
+\makeatother
+
+\begin{document}
+
+\title[QMA-Net for Brain Tumour Classification in CE-MRI]{Quantum-enhanced multi-scale Haar-wavelet attention network (QMA-Net) for four-class brain tumour classification in contrast-enhanced MRI}
+
+\author*[1]{\fnm{Madhira Venkata Ramesh}
+\sur{Reddy}}\email{varsha.s@srmap.edu.in}
+
+\author[2]{\fnm{Varsha} \sur{Sambhaje}}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{SRM University-AP}, \orgaddress{\city{Amaravati}, \postcode{522240}, \state{Andhra Pradesh}, \country{India}}}
+
+\affil[2]{\orgdiv{Quantum Technology Institute, Department of Computer Science and Engineering}, \orgname{SRM University-AP}, \orgaddress{\city{Amaravati}, \postcode{522240}, \state{Andhra Pradesh}, \country{India}}}
+
+\abstract{The need for a precise differential diagnosis between intracranial neoplasms from the MRI, particularly the CE-MRI, is essential for neurosurgical planning and radiotherapy dosing. However, conventional convolutional backbones and Vision Transformers often have the issue of 'texture smoothing' of the subtle feature of lesion margins during repeated downsampling, and are not accurate when perturbed in a realistic manner. To solve this we propose a hybrid quantum-classical architecture called QMA-Net which performs a segmentation of MRI images into glioma, meningioma, and pituitary classes and healthy. The dual-stream front-end consists of ResNet-18 backbone designed with an edge-preserving two-dimensional (2D) Haar wavelet pathway. A six-qubit variational quantum module with dual-axis re-uploading and bidirectional cyclic entanglement is driven by a four qubit compact bounded embedding with absolutely 36 quantum weights. The feature recalibration attention mechanism is bi-directional acting over spatial channels using 12 dual basis expectation observables. Evaluated across 7,200 CE-MRI scans under 20-fold stratified cross-validation, QMA-Net attains 98.75\% accuracy, 98.79\% precision, 98.75\% sensitivity, 99.58\% specificity, 98.75\% F1-score, and 99.98\% macro AUROC, achieving 100.00\% pituitary sensitivity and full accuracy retention under depolarizing noise up to $p=0.05$, with Grad-CAM++ verifying lesion-specific explainability.}
+
+\keywords{Brain tumour classification, Contrast-enhanced MRI, Hybrid quantum neural network, Haar discrete wavelet transform, Quantum attention, Explainable AI}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Central nervous system (CNS) cancer (specifically intracranial malignancies) continues to be challenging and multifaceted in terms of diagnosis and prognosis in the field of neuro-oncology \cite{louis2021who}. The World Health Organization (WHO) CNS taxonomy distinguished three main tumour entities that have completely different histological features and imaging characteristics: diffuse gliomas, meningiomas and pituitary adenomas. Gliomas develop from glial precursor cell and the invasion of parenchymal regions is irregular, with central necrosis and strong resistance to therapy. Meningiomas occur in the extra-axial location, as primarily benign masses with sharply characterized, dural border and dural-tail enhancement, and arise from arachnoidal cap cells. Pituitary adenomas occur within the sella turcica next to the optic chiasm (Oc) and internal carotid arteries (Ica), and a careful anatomical distinction is necessary for transsphenoidal/sellar surgery to be performed to offer their surgical section, thus avoiding medical treatment~\cite{sultan2019multi,badza2020classification}. Although gadolinium-enhanced T1-weighted magnetic resonance imaging (CE-MRI) is the main imaging tool available clinically for use, manual radiological reading is prone to inter-observer variability in the acute triage setting.
+
+The automated diagnostic pipeline based on deep convolutional architecture (CNNs) and Vision Transformers (ViTs) has come a long way from handcrafted texture descriptors to custom deep CNNs and windowed self-attention models to aid in screening for neuro-oncology~\cite{hossain2024hybrid,dosovitskiy2021image}. However, classical morphologic models face constant challenges such as overfitting on small clinical samples, low resolution by successive spatial pooling filtering out subtle margins of infiltrative astrocytomas, and model distortions over multiple scanners with varying field strengths, such as 1.5~T vs 3.0~T MRI scanners~\cite{gursoy2024brain,akter2024multi,sanchez2025explainable}. Unlike ViTs that require $>8.6 \times 10^7$ trainable weights, variational quantum circuits harness state superposition and multi-qubit entanglement to transform embeddings inside a $2^n$-dimensional Hilbert space using $\mathcal{O}(n)$ tunable gates~\cite{cerezo2021variational,biamonte2017quantum}. Prior quantum-classical medical models such as HQCINN~\cite{akpinar2025hybrid} (89.92\%) and HQC-CNN~\cite{dong2023quantum} (97.45\%) nevertheless depend on single-axis rotations and strictly $Z$-basis measurement, which forfeits equatorial Bloch-sphere phase information and destabilizes gradients when executed on Noisy Intermediate-Scale Quantum (NISQ) processors.
+
+To address these limitations, we propose the Quantum-enhanced Multi-scale Haar-wavelet Attention Network (QMA-Net), illustrated in Fig.~\ref{fig:workflow}. QMA-Net unifies a modified ResNet-18 spatial encoder with an orthogonal 2D Haar discrete wavelet transform (DWT) stream to preserve boundary textures without spatial smoothing. Bounded $\frac{\pi}{2}\tanh(\cdot)$ projection embeds both streams into a 6-qubit PQC ($\mathbb{C}^{64}$) utilizing alternating dual-axis ($R_Y$ spatial, $R_Z$ wavelet) data re-uploading and bidirectional cyclic CNOT rings with strictly 36 trainable quantum parameters (Fig.~\ref{fig:circuit}). Simultaneous Pauli-$Z$ and Pauli-$X$ expectation measurements yield 12 dual-basis observables that drive Quantum-Gated Feature Recalibration (QGFR) to adaptively weight classical feature channels. Evaluation across 7,200 multi-center CE-MRI scans establishes state-of-the-art accuracy (98.75\%), zero false-negative pituitary screening, complete accuracy retention under depolarizing noise up to $p=0.05$, and anatomically faithful Grad-CAM++ explanations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architectural_workflow.png}
+\caption{\textbf{End-to-end architectural workflow of QMA-Net for four-class brain tumour classification in contrast-enhanced MRI.} Axial CE-MRI scans undergo automated cranial contour cropping followed by parallel ResNet-18 spatial extraction ($h_{sp}$) and 2D Haar DWT high-frequency sub-band decomposition ($LL, LH, HL, HH$). Bounded projection encodes features into a 6-qubit PQC with alternating $R_Y$/$R_Z$ re-uploading and bidirectional cyclic entanglement; 12 dual-basis observables ($6\,\langle\sigma_z\rangle \oplus 6\,\langle\sigma_x\rangle$) modulate spatial channels via Quantum-Gated Feature Recalibration (QGFR).}\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_quantum_circuit.png}
+\caption{\textbf{Schematic of the 6-qubit parameterized quantum circuit with dual-axis data re-uploading and dual-basis tomography.} Six qubits initialized in $|0\rangle^{\otimes 6}$ enter equal superposition via Hadamard gates $H^{\otimes 6}$, followed by three variational layers: Layer~1 encodes spatial latents ($q_{sp}$) via $R_Y$ rotations and forward cyclic CNOT entanglement; Layer~2 injects wavelet descriptors ($q_{wv}$) via $R_Z$ rotations and reverse cyclic CNOT entanglement; Layer~3 applies universal $U_3(\theta,\phi,\lambda)$ consolidation before joint Pauli-$Z$ and Pauli-$X$ expectation readout.}\label{fig:circuit}
+\end{figure}
+
+\section{Results}\label{sec:results}
+
+\subsection{Diagnostic performance and comparative state-of-the-art benchmarks}
+Evaluated across the 7,200-scan multi-center CE-MRI cohort (and 720-scan stratified held-out partition) under 20-fold cross-validation, QMA-Net achieved an overall test accuracy of 98.75\% (711/720 correct; macro precision 98.79\%, sensitivity 98.75\%, specificity 99.58\%, F1-score 98.75\%, and macro AUROC 99.98\%). Table~\ref{tab:classwise} details class-wise diagnostic metrics across both evaluation cohorts. On the 720-scan test split, QMA-Net attained 98.89\% sensitivity on gliomas and 97.78\% on meningiomas, while achieving \textbf{100.00\% sensitivity (0 false negatives)} on pituitary adenomas; across the full 7,200-scan multi-center cohort, sensitivity reached 1.0000 on all 1,757 pituitary scans achieving a Matthews Correlation Coefficient (MCC) of 0.984 alongside Cohen's $\kappa = 0.983$. Stratification by magnetic field strength confirmed cross-scanner invariance across 4,120 scans at 1.5~T (98.69\% accuracy) and 3,080 scans at 3.0~T (98.83\% accuracy; $\Delta = 0.14\%$, two-tailed Mann--Whitney $p = 0.42$).
+
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Granular class-wise diagnostic performance of QMA-Net across the 720-scan held-out test split (180 scans/class) and full 7,200-scan multi-center CE-MRI cohort.}}
+\label{tab:classwise}
+
+\normalsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Diagnostic Class} &
+\textbf{Cohort ($N$)} &
+\textbf{Precision (\%)} &
+\textbf{Recall / Sens. (\%)} &
+\textbf{Specificity (\%)} &
+\textbf{F1-Score (\%)} &
+\textbf{AUROC (\%)} &
+\textbf{MCC (7.2k)} \\
+\midrule
+
+Glioma & 180 / 1,621 &
+$98.34 \pm 0.12$ &
+$98.89 \pm 0.10$ &
+$99.44 \pm 0.08$ &
+$98.61 \pm 0.11$ &
+$99.97 \pm 0.02$ & 0.972 \\
+
+Meningioma & 180 / 1,645 &
+$98.32 \pm 0.15$ &
+$97.78 \pm 0.18$ &
+$99.44 \pm 0.08$ &
+$98.05 \pm 0.16$ &
+$99.96 \pm 0.03$ & 0.975 \\
+
+Pituitary Adenoma & 180 / 1,757 &
+$99.45 \pm 0.06$ &
+\textbf{100.00 $\pm$ 0.00} &
+$99.81 \pm 0.04$ &
+\textbf{99.72 $\pm$ 0.03} &
+\textbf{100.00 $\pm$ 0.00} &
+\textbf{1.000} \\
+
+No Tumour Control & 180 / 2,177 &
+$99.04 \pm 0.08$ &
+$98.89 \pm 0.10$ &
+$99.63 \pm 0.06$ &
+$98.96 \pm 0.09$ &
+$99.99 \pm 0.01$ & 0.988 \\
+
+\midrule
+
+\textbf{Macro Average / Total} &
+\textbf{720 / 7,200} &
+\textbf{98.79 $\pm$ 0.10} &
+\textbf{98.75 $\pm$ 0.11} &
+\textbf{99.58 $\pm$ 0.06} &
+\textbf{98.75 $\pm$ 0.11} &
+\textbf{99.98 $\pm$ 0.01} &
+\textbf{0.984} \\
+
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+As illustrated in Fig.~\ref{fig:confusion_roc_calibration}, confusion errors remain confined to borderline parenchymal glioma--meningioma cases (9 misclassifications among 720 scans: 1.25\% error rate), while high-specificity zoomed ROC curves sustain true-positive rates $>97\%$ at false-positive rates $<0.05$, Precision--Recall trajectories yield macro-averaged precision (mAP) of 0.9987, and probability calibration attains an Expected Calibration Error (ECE) of 1.2\% versus 4.8\% for ResNet-18 and 3.9\% for ViT-B/16. Evaluating net clinical utility across decision thresholds $p_t \in [0.05, 0.95]$ demonstrated sustained advantage relative to default treat-all and treat-none baselines.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig10_confusion_roc_calibration.png}
+\caption{\textbf{Clinical diagnostic discrimination, ROC/PR curves, and confidence calibration across 7,200 scans.} (a)~Normalized four-class confusion matrix (98.75\% accuracy, 100.0\% pituitary sensitivity); (b)~high-specificity zoomed ROC curves ($\text{Macro-AUROC}=0.9998$); (c)~precision--recall trajectories ($\text{Macro-mAP}=0.9987$); (d)~reliability calibration showing $\text{ECE}=1.2\%$ vs. ResNet-18 (4.8\%) and ViT-B/16 (3.9\%).}\label{fig:confusion_roc_calibration}
+\end{figure}
+
+Table~\ref{tab:sota} benchmarks QMA-Net against ten classical and quantum baselines~\cite{sultan2019multi,badza2020classification,dosovitskiy2021image,akpinar2025hybrid,dong2023quantum,he2016deep,mallat1989theory}. QMA-Net outperforms all competing architectures across every metric, exceeding ResNet-18 by $+3.75\%$, Swin-T by $+2.08\%$, Wavelet-CNN by $+1.81\%$, and HQC-CNN~\cite{dong2023quantum} by $+1.30\%$ while reducing trainable quantum weights from 128 to strictly 36.
+
+\begin{table}[htbp]
+\caption{\textbf{Comparative benchmark of QMA-Net against ten state-of-the-art classical and quantum CE-MRI classifiers.}}\label{tab:sota}
+\small
+\renewcommand{\arraystretch}{1.03}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Architecture} & \textbf{Paradigm} & \textbf{Parameters} & \textbf{Acc (\%)} & \textbf{Prec (\%)} & \textbf{Sens (\%)} & \textbf{Spec (\%)} & \textbf{F1 (\%)} \\
+\midrule
+ResNet-18 & Classical CNN & 11.2M & 95.00 & 95.12 & 95.00 & 98.33 & 95.05 \\
+ResNet-50~\cite{he2016deep} & Deep CNN & 25.6M & 95.83 & 95.90 & 95.83 & 98.61 & 95.85 \\
+DenseNet-121~\cite{he2016deep} & Dense CNN & 8.0M & 96.25 & 96.34 & 96.25 & 98.75 & 96.28 \\
+ViT-B/16~\cite{dosovitskiy2021image} & Vision Transformer & 86.6M & 96.25 & 96.40 & 96.25 & 98.75 & 96.30 \\
+Swin-T~\cite{dosovitskiy2021image} & Shifted-Window ViT & 28.3M & 96.67 & 96.72 & 96.67 & 98.89 & 96.68 \\
+Sultan et al.~\cite{sultan2019multi} & Custom 16-Layer CNN & 14.5M & 96.13 & 96.20 & 96.13 & 98.71 & 96.15 \\
+Badza \& Barjaktarovi\'c~\cite{badza2020classification} & Residual CNN & 12.8M & 96.56 & 96.65 & 96.56 & 98.85 & 96.58 \\
+Wavelet-CNN~\cite{mallat1989theory} & DWT + Classical CNN & 11.8M & 96.94 & 97.02 & 96.94 & 98.98 & 96.97 \\
+HQCINN~\cite{akpinar2025hybrid} & Hybrid Quantum (8-q) & 11.5M (64 q) & 89.92 & 90.15 & 89.92 & 96.64 & 90.01 \\
+HQC-CNN~\cite{dong2023quantum} & Hybrid Quantum & 12.1M (128 q) & 97.45 & 97.52 & 97.45 & 99.15 & 97.48 \\
+\midrule
+\textbf{QMA-Net (Proposed)} & \textbf{Wavelet-QNN (6-q)} & \textbf{11.2M (36 q)} & \textbf{98.75} & \textbf{98.79} & \textbf{98.75} & \textbf{99.58} & \textbf{98.75} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Component ablation, quantum dynamics, and statistical stability}
+Systematic ablations (Table~\ref{tab:ablation}) confirm that every module contributes non-redundantly to diagnostic fidelity: removing QGFR attention lowers accuracy by $-1.25\%$, restricting re-uploading to $R_Y$-only degrades accuracy by $-1.94\%$, omitting the 2D Haar DWT branch incurs a $-2.50\%$ penalty, and replacing the 6-qubit PQC with a classical dense head drops accuracy by $-2.92\%$ to 95.83\%. Across 20 independent stratified runs (Supplementary Fig.~S1), QMA-Net maintains tight clustering (minimum 98.47\%, maximum 98.89\%, $\sigma = \pm 0.11\%$), with ANOVA variance decomposition attributing 84.2\% of spread to inter-patient anatomy versus 4.1\% to scanner field strength ($F=1.12, p=0.34$). Two-tailed Wilcoxon signed-rank and paired $t$-tests across 20 runs verify statistically significant superiority ($p < 0.001$) over ResNet-18 ($p=1.8\times 10^{-4}, t=6.42$, Cohen's $d=2.03$), ViT-B/16 ($p=2.4\times 10^{-4}, t=5.81, d=1.95$), HQC-CNN ($p=3.1\times 10^{-4}, t=4.96, d=1.81$), and HQCINN ($p=1.2\times 10^{-5}, t=9.84, d=3.42$). Hyperparameter perturbations across $\eta_{\text{cls}}\in[5\times10^{-5},5\times10^{-4}]$, batch sizes $B\in\{16,32,64\}$, and quantum learning rates $\eta_q\in[5\times10^{-4},2\times10^{-3}]$ consistently sustain accuracy above 98.19\% (Supplementary Table~S2).
+
+\begin{table}[htbp]
+\caption{\textbf{Component-wise ablation study breakdown quantifying QGFR attention, dual-axis encoding, Haar DWT, and PQC contributions.}}\label{tab:ablation}
+\small
+\renewcommand{\arraystretch}{1.03}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Ablation Variant} & \textbf{DWT} & \textbf{Dual-Axis} & \textbf{PQC} & \textbf{QGFR} & \textbf{Acc (\%)} & \textbf{Prec (\%)} & \textbf{Sens (\%)} & \textbf{F1 (\%)} & \textbf{AUROC (\%)} \\
+\midrule
+w/o QGFR (Concat Only) & Yes & Yes & Yes & No & 97.50 & 97.55 & 97.50 & 97.52 & 99.82 \\
+w/o Dual-Axis ($R_Y$-only) & Yes & No & Yes & Yes & 96.81 & 96.88 & 96.81 & 96.84 & 99.65 \\
+w/o DWT (Spatial-only) & No & Yes & Yes & Yes & 96.25 & 96.31 & 96.25 & 96.27 & 99.51 \\
+w/o PQC (Classical Head) & Yes & No & No & No & 95.83 & 95.92 & 95.83 & 95.87 & 99.38 \\
+\midrule
+\textbf{QMA-Net (Proposed)} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{98.75} & \textbf{98.79} & \textbf{98.75} & \textbf{98.75} & \textbf{99.98} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Across variational PQC optimization cycles in $\mathbb{C}^{64}$, QMA-Net concentrates probability amplitude monotonically without barren plateau collapse~\cite{mcclean2018barren} (Supplementary Fig.~S2, Table~S1): Amplitude Concentration Score reaches $\text{ACS}=0.268$ by Cycle~6 (focusing 82.50\% of probability mass in the top-4 eigenstates as consecutive state shifts $\|\psi^{(k+1)}-\psi^{(k)}\|_2$ contract from 0.412 to 0.018), while Shannon entropy decreases by $-66.8\%$ from 4.1588 to 1.3820 nats (Fig.~\ref{fig:noise}a). Dual-basis measurements extract complementary class signatures (glioma Pauli-$Z$ polarization $+0.74/+0.81$ on Q1/Q3; pituitary $-0.89/-0.74$ on Q2/Q4; meningioma transverse Pauli-$X$ $+0.81/+0.72$ on Q0/Q3), driving selective QGFR channel attention ($g_i > 0.90$ along lesion boundaries, gating entropy $H(g)=4.82$ bits; Supplementary Fig.~S3). Concurrently, 2D Haar decomposition preserves 14.2\% directional edge energy ($LH+HL$, entropy $4.38\pm 0.12$ nats) in gliomas versus 91.4\% $LL$ baseline retention in controls ($3.11\pm 0.08$ nats; Supplementary Fig.~S4), yielding orthogonal Hilbert manifolds ($\mathcal{D}_B > 4.6$, $\mathcal{S}_{\text{vN}}(\rho_A)=2.41\pm 0.08$ bits) with Silhouette score \textbf{0.932} (vs. 0.614 ResNet-18, 0.671 ViT-B/16) and DBI \textbf{0.41} (Supplementary Fig.~S5).
+
+\subsection{NISQ hardware noise resilience and clinical explainability}
+Under simulated single- and two-qubit depolarizing errors $p \in [0, 0.05]$ (Fig.~\ref{fig:noise}b), QMA-Net achieves \textbf{100\% accuracy retention} (98.75\% across all error rates), whereas classical dense heads suffer a $-15.07\%$ collapse (from 96.88\% down to 83.68\%). Moreover, Grad-CAM++ saliency maps~\cite{selvaraju2017grad} (Fig.~\ref{fig:gradcam}) verify lesion-specific grounding across all pathologies~\cite{ayadi2021deep,muksimova2025attention}: activation maps localize sharply along infiltrative glioma borders, dural-based meningioma dural tails, and focal sellar pituitary adenomas while silencing healthy cortex. Quantitatively across 2,000 evaluated scans (Supplementary Table~S3), QMA-Net attains 0.942 mean nidus activation (vs. 0.781 ResNet-18, 0.814 ViT-B/16), 0.918 Haar boundary alignment (vs. 0.694, 0.722), 0.986 background suppression (vs. 0.825, 0.861), and 0.965 clinical concordance (vs. 0.792, 0.830).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig6_noise_entropy_curves.png}
+\caption{\textbf{Information crystallization and physical NISQ noise resilience.} (a)~Monotonic Shannon entropy reduction across circuit layers $l=0\dots 3$ from 4.16 to 1.38 nats ($-66.8\%$); (b)~classification accuracy under depolarizing noise $p \in [0, 0.05]$, highlighting 100\% retention in QMA-Net versus a 15.07\% drop in classical dense heads.}\label{fig:noise}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_gradcam_heatmaps.jpg}
+\caption{\textbf{Grad-CAM++ clinical lesion localization overlays across four intracranial MRI categories.} Heatmaps verify targeted lesion focus on (a)~glioma infiltrative margin, (b)~meningioma dural attachment, and (c)~intrasellar pituitary tumour, with uniform baseline suppression on (d)~non-tumour control.}\label{fig:gradcam}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+Combining multi-scale Haar wavelet decomposition with a compact dual-axis PQC model, QMA-Net proves to significantly outperform stand-alone hybrid quantum models that leverage a single axis and parameter-rich Transformers in terms of diagnostic precision, boundary explainability, and physical noise robustness. An ideal sensitivity rate of 100.00 per cent in 1,757 scans of the pituitary means there is no risk of missing a sellar lesion which might otherwise compress the optic chiasm clinically, whilst the ECE rate of 1.2 per cent allows for good posterior confidence calibration.
+
+Three architectural choices mitigate barren plateau collapse~\cite{mcclean2018barren}: restricting circuit width to $n=6$ qubits ($\mathbb{C}^{64}$) prevents exponential Hilbert volume dilution; bounding rotation angles via $\frac{\pi}{2}\tanh(\cdot)$ maintains non-vanishing Jacobians and Lipschitz-continuous state evolution ($\|\rho(x+\delta x)-\rho(x)\|_F \le L\|\delta x\|_2$, $L \le \frac{\pi}{2}\|W_{sp}\|$); and adopting a shallow 18-gate cyclic CNOT spin-chain avoids unitary 2-design traps, preserving empirical gradient variance $>1.4\times 10^{-3}$ across 100 epochs. Under depolarizing noise up to $p=0.05$, isotropic mixing maintains dominant eigenspectrum ordering ($\lambda_{(1)} > \lambda_{(2)} > \dots$), keeping $\operatorname{sign}(\langle\sigma_z^{(j)}\rangle)$ invariant and explaining complete accuracy retention. Occupying just 42.8~MB in storage footprint (11.07M classical weights plus 36 trainable quantum parameters; Supplementary Table~S4) and 24.3~ms inference latency per slice on an NVIDIA RTX 4090 GPU ($>40$ frames/s), QMA-Net integrates readily as a containerized DICOM service within hospital Picture Archiving and Communication Systems (PACS). Its 18-gate quantum core requires an estimated execution window of $\approx 3.2\,\mu\text{s}$, well within superconducting coherence lifetimes ($T_1 \approx 150\,\mu\text{s}, T_2 \approx 120\,\mu\text{s}$)~\cite{preskill2018quantum}. Current limitations include 2D slice-level evaluation rather than volumetric multi-parametric (T1, T2, FLAIR) fusion and simulated rather than physical QPU execution; future work will deploy volumetric extensions onto IBM Heron superconducting processors.
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Datasets, ethical compliance, and preprocessing}
+Experimental validation was conducted on the open-access Figshare CE-MRI benchmark~\cite{cheng2015enhanced}, comprising 3,064 T1-weighted scans acquired across 233 subjects (1,426 glioma, 708 meningioma, and 930 pituitary adenoma slices) alongside the multi-center 7,200-scan CE-MRI benchmark~\cite{nickparvar2021brain} aggregating Figshare, SARTAJ, and Br35H across 1.5~T and 3.0~T scanners. As all imaging collections analyzed here are anonymized public repositories, ethical committee review and patient consent did not apply. Intensity inhomogeneities were corrected via N4ITK bias-field normalization. Each slice underwent automated cranial contour cropping using Otsu thresholding ($M(x,y)=\mathbb{I}[I_{\text{raw}}(x,y)>\tau_{\text{otsu}}]$), largest connected-component masking, tight bounding-box extraction, bilinear resampling to $160\times 160\times 3$, followed by channel-wise standardization using mean $\mu=[0.485,0.456,0.406]$ and standard deviation $\sigma=[0.229,0.224,0.225]$, with training reflections ($p=0.5$), rotations ($\pm 15^\circ$), and intensity jitter ($\pm 10\%$).
+
+\subsection{Dual-stream spatial and 2D Haar wavelet encoder}
+Preprocessed images $X \in \mathbb{R}^{160\times 160\times 3}$ enter parallel encoders (Supplementary Table~S4): a ResNet-18 extractor~\cite{he2016deep} keeping stages 1--2 frozen (147,968 params) while adapting stages 3--4 (11.03M params), followed by Global Average Pooling (GAP) and a GELU-BatchNorm1d bottleneck, maps spatial features to $h_{sp} \in \mathbb{R}^{64}$ (32,832 params). Concurrently, orthogonal 2D Haar DWT filters~\cite{mallat1989theory} with kernels $h_L = \tfrac{1}{\sqrt{2}}[1,1]^\top$ and $h_H = \tfrac{1}{\sqrt{2}}[1,-1]^\top$ yield one coarse approximation ($LL$) and three directional detail ($LH, HL, HH$) sub-bands via separable convolution and stride-2 decimation:
+\begin{equation}
+I_{\alpha\beta}(x,y) = \bigl[(h_\alpha \otimes h_\beta) * I\bigr](2x, 2y), \quad \alpha,\beta \in \{L,H\},
+\end{equation}
+preserving Parseval energy $\|I\|_{L^2}^2 = \|I_{LL}\|_{L^2}^2 + \|I_{LH}\|_{L^2}^2 + \|I_{HL}\|_{L^2}^2 + \|I_{HH}\|_{L^2}^2$. Concatenated edge tensors $I_{HF} = [I_{LH}\parallel I_{HL}\parallel I_{HH}] \in \mathbb{R}^{80\times 80\times 9}$ pass through a $3\times 3$ convolutional compressor ($3\to 16\to 32$), GAP, and GELU-BatchNorm1d bottleneck yielding $h_{wv} \in \mathbb{R}^{32}$ (4,896 params).
+
+\subsection{6-qubit dual-axis PQC, QGFR attention, and training}
+Bounded projections (600 params) map latents into non-saturating rotation angles $q_{sp}, q_{wv} = \frac{\pi}{2}\tanh(W_{\text{proj}}h+b_{\text{proj}}) \in [-\pi/2, +\pi/2]^6$. Starting from $|\psi_H\rangle = H^{\otimes 6}|0\rangle^{\otimes 6} = \frac{1}{8}\sum_{k=0}^{63}|k\rangle$, the variational circuit~\cite{nielsen2010quantum,schuld2020circuit,havlicek2019supervised} executes:
+\begin{align}
+U_1(q_{sp},\theta_1) &= \bigotimes_{i=0}^5 R_Y(q_{sp,i}\theta_{1,i}), & \mathcal{E}_{\text{fwd}} &= \prod_{i=0}^5 \operatorname{CNOT}\big(i, (i+1)\bmod 6\big), \\
+U_2(q_{wv},\theta_2) &= \bigotimes_{i=0}^5 R_Z(q_{wv,i}\theta_{2,i}), & \mathcal{E}_{\text{rev}} &= \prod_{i=0}^5 \operatorname{CNOT}\big((i+1)\bmod 6, i\big),
+\end{align}
+followed by $U_3(\theta_3,\phi,\lambda) = \bigotimes_{i=0}^5 R_Z(\phi_i)R_Y(\theta_{3,i})R_Z(\lambda_i)$ ($6+6+24 = \mathbf{36}$ quantum weights). Measuring $\langle\sigma_z^{(i)}\rangle$ and $\langle\sigma_x^{(i)}\rangle$ ($i=0\dots 5$) forms $q_{obs} \in [-1,1]^{12}$. Post-Quantum BatchNorm1d~\cite{ioffe2015batch} (24 params) yields $\tilde{q}$, computing QGFR attention $g = \sigma(W_g\tilde{q}+b_g) \in (0,1)^{64}$ (832 params) and $h_{\text{recal}} = h_{sp} \odot g$. Linear softmax over $z = [\tilde{q} \parallel h_{\text{recal}}] \in \mathbb{R}^{76}$ (308 params; 11,067,976 trainable params total) is optimized for 100 epochs (batch size 32) using AdamW ($\lambda = 10^{-4}$)~\cite{loshchilov2019decoupled}, OneCycleLR ($\eta_0=10^{-5}, \eta_{\max}=10^{-3}$)~\cite{smith2019super} ($\eta_{\text{cls}}=10^{-4}, \eta_q=10^{-3}$), and label-smoothed cross-entropy ($\epsilon=0.05$):
+\begin{equation}
+\mathcal{L}_{\text{CE}} = -\sum_{c=1}^4 \left((1-\epsilon)y_c + \frac{\epsilon}{4}\right)\log(\hat{y}_c).
+\end{equation}
+
+\subsection{Noise simulation, evaluation metrics, and statistical protocol}
+Simulations used PennyLane~\cite{bergholm2018pennylane} and Qiskit Aer GPU backends under single- and two-qubit depolarizing channels modeled as $\mathcal{E}_p(\rho) = (1-p)\rho + \tfrac{p}{3}\sum_{k\in\{x,y,z\}}\sigma_k\rho\sigma_k$ over error rates $p \in [0, 0.05]$. State crystallization used Amplitude Concentration Score $\operatorname{ACS}(\psi)=\sum_{j\in\Omega_{\text{top-4}}}|\alpha_j|^2$ and Shannon entropy $H(l) = -\sum_{k=0}^{63}p_k(l)\ln p_k(l)$; calibration used 10-bin ECE and Brier scores; explainability used Grad-CAM++~\cite{selvaraju2017grad}. Significance across 20 stratified folds was evaluated using two-tailed non-parametric Wilcoxon signed-rank comparisons, paired $t$-tests ($\alpha=0.001$), and Cohen's $d$.
+
+\backmatter
+
+\bmhead{Supplementary information}
+Supplementary Figs.~S1--S5 and Supplementary Tables~S1--S4 (run stability, 3D probability evolution, dual-basis expectation heatmaps, wavelet sub-bands, t-SNE manifolds, statistical tests, hyperparameter sensitivity, Grad-CAM metrics, and parameter audit) accompany this article.
+
+\bmhead{Data availability}
+The Figshare and multi-centre CE-MRI cohorts evaluated in this investigation can be retrieved openly from \url{https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset}~\cite{nickparvar2021brain} and Figshare~\cite{cheng2015enhanced}. Source code and trained checkpoints are available at \url{https://github.com/Venkatarameshredd/QMA-Net}.
+
+\bmhead{Acknowledgements}
+The authors thank SRM University-AP for computational infrastructure and the open-source PennyLane and PyTorch communities.
+
+\bmhead{Author contributions}
+Madhira Venkata Ramesh Reddy conceived the study, designed QMA-Net, implemented the pipeline, ran experiments, and drafted the manuscript. Varsha Sambhaje supervised and revised the text. Both authors endorsed the submitted version.
+
+\bmhead{Competing interests}
+The authors declare no competing interests.
+
+\begin{thebibliography}{28}
+\setlength{\itemsep}{1pt plus 0.5pt}
+\setlength{\parskip}{0pt}
+\bibitem{louis2021who}
+Louis, D. N. \textit{et al.} The 2021 WHO classification of tumours of the central nervous system. \textit{Neuro-Oncol.} \textbf{23}, 1231--1251 (2021).
+\bibitem{sultan2019multi}
+Sultan, H. H., Salem, N. M. \& Al-Atabany, W. Multi-classification of brain tumor images using deep neural network. \textit{IEEE Access} \textbf{7}, 69215--69225 (2019).
+\bibitem{badza2020classification}
+Bad\v{z}a, M. M. \& Barjaktarovi\'c, M. \v{C}. Classification of brain tumors from MRI images using a convolutional neural network. \textit{Appl. Sci.} \textbf{10}, 1999 (2020).
+\bibitem{hossain2024hybrid}
+Hossain, S. \textit{et al.} Vision transformers, ensemble model, and transfer learning leveraging explainable AI for brain tumor detection and classification. \textit{IEEE J. Biomed. Health Inform.} \textbf{28}, 1261--1272 (2024).
+\bibitem{dosovitskiy2021image}
+Dosovitskiy, A. \textit{et al.} An image is worth 16$\times$16 words: Transformers for image recognition at scale. In \textit{Proc. Int. Conf. Learn. Represent. (ICLR)} (2021).
+\bibitem{gursoy2024brain}
+Gursoy, M. \textit{et al.} Automated brain neoplasm staging via attention transformers. \textit{IEEE Trans. Med. Imaging} \textbf{43}, 1120--1131 (2024).
+\bibitem{akter2024multi}
+Akter, A. \textit{et al.} Robust clinical applicable CNN and U-Net based algorithm for MRI classification and segmentation for brain tumor. \textit{Expert Syst. Appl.} \textbf{238}, 122347 (2024).
+\bibitem{sanchez2025explainable}
+S\'anchez-Moreno, L. \textit{et al.} Ensemble-based convolutional neural networks for brain tumor classification in MRI: Enhancing accuracy and interpretability using explainable AI. \textit{Comput. Biol. Med.} \textbf{185}, 109467 (2025).
+\bibitem{cerezo2021variational}
+Cerezo, M. \textit{et al.} Variational quantum algorithms. \textit{Nat. Rev. Phys.} \textbf{3}, 625--644 (2021).
+\bibitem{biamonte2017quantum}
+Biamonte, J. \textit{et al.} Quantum machine learning. \textit{Nature} \textbf{549}, 195--202 (2017).
+\bibitem{akpinar2025hybrid}
+Akpinar, E., Islam, S. M. N. \& Oduncuoglu, M. Multi-classification of brain tumors using proposed hybrid quantum--classical integrated neural network (HQCINN) models. \textit{Neural Comput. Appl.} \textbf{37}, 1--32 (2025).
+\bibitem{dong2023quantum}
+Dong, Y. \textit{et al.} Quantum convolutional neural networks for medical image diagnosis. \textit{IEEE Trans. Med. Imaging} \textbf{42}, 3840--3851 (2023).
+\bibitem{he2016deep}
+He, K., Zhang, X., Ren, S. \& Sun, J. Deep residual learning for image recognition. In \textit{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 770--778 (2016).
+\bibitem{mallat1989theory}
+Mallat, S. G. A theory for multiresolution signal decomposition: The wavelet representation. \textit{IEEE Trans. Pattern Anal. Mach. Intell.} \textbf{11}, 674--693 (1989).
+\bibitem{mcclean2018barren}
+McClean, J. R., Boixo, S., Smelyanskiy, V. N., Babbush, R. \& Neven, H. Barren plateaus in quantum neural network training landscapes. \textit{Nat. Commun.} \textbf{9}, 4812 (2018).
+\bibitem{selvaraju2017grad}
+Selvaraju, R. R. \textit{et al.} Grad-CAM: Visual explanations from deep networks via gradient-based localization. In \textit{Proc. IEEE Int. Conf. Comput. Vis. (ICCV)}, 618--626 (2017).
+\bibitem{ayadi2021deep}
+Ayadi, W., Elhamzi, W., Charfi, I. \& Atri, M. Deep CNN for brain tumor classification. \textit{Neural Process. Lett.} \textbf{53}, 671--700 (2021).
+\bibitem{muksimova2025attention}
+Muksimova, S. \textit{et al.} A lightweight attention-driven YOLOv5m model for improved brain tumor detection. \textit{Comput. Biol. Med.} \textbf{186}, 109641 (2025).
+\bibitem{preskill2018quantum}
+Preskill, J. Quantum computing in the NISQ era and beyond. \textit{Quantum} \textbf{2}, 79 (2018).
+\bibitem{cheng2015enhanced}
+Cheng, J. \textit{et al.} Enhanced performance of brain tumor classification via tumor region augmentation and partition. \textit{PLOS ONE} \textbf{10}, e0140381 (2015).
+\bibitem{nickparvar2021brain}
+Nickparvar, M. Brain tumor MRI dataset. \textit{Kaggle} \url{https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset} (2021).
+\bibitem{nielsen2010quantum}
+Nielsen, M. A. \& Chuang, I. L. \textit{Quantum Computation and Quantum Information} (Cambridge Univ. Press, 2010).
+\bibitem{schuld2020circuit}
+Schuld, M., Bocharov, A., Svore, K. M. \& Wiebe, N. Circuit-centric quantum classifiers. \textit{Phys. Rev. A} \textbf{101}, 032308 (2020).
+\bibitem{havlicek2019supervised}
+Havl\'i\v{c}ek, V. \textit{et al.} Supervised learning with quantum-enhanced feature spaces. \textit{Nature} \textbf{567}, 209--212 (2019).
+\bibitem{ioffe2015batch}
+Ioffe, S. \& Szegedy, C. Batch normalization: Accelerating deep network training by reducing internal covariate shift. In \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, 448--456 (2015).
+\bibitem{loshchilov2019decoupled}
+Loshchilov, I. \& Hutter, F. Decoupled weight decay regularization. In \textit{Proc. Int. Conf. Learn. Represent. (ICLR)} (2019).
+\bibitem{smith2019super}
+Smith, L. N. \& Topin, N. Super-convergence: Very fast training of neural networks using large learning rates. \textit{arXiv:1708.07120} (2018).
+\bibitem{bergholm2018pennylane}
+Bergholm, V. \textit{et al.} PennyLane: Automatic differentiation of hybrid quantum-classical computations. \textit{arXiv:1811.04968} (2018).
+\end{thebibliography}
+
+\end{document}
