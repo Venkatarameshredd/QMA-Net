@@ -65,12 +65,13 @@ Every MRI slice passes through a standardized deterministic pipeline before dual
 | **No Tumour Control** | 180 | 2,177 |
 | **Total** | **720** | **7,200** |
 
-> **Note:** As all imaging collections analyzed in this study are anonymized open-access repositories, institutional review board approval and patient informed consent were not required.
-
 ---
 
-# 📜 Third-Party Dataset Licensing & Attribution
+# 📜 Dataset Provenance, Ownership & Licensing Clarity
 
-- The repository's [MIT License](LICENSE) applies **exclusively to the QMA-Net source code (`src/`, `tests/`)** and repository documentation.
-- Raw medical imaging scans from **Figshare CE-MRI** (Cheng *et al.*, 2015) and the **Multi-Center 4-Class CE-MRI Benchmark** (Nickparvar, 2021) remain the property of their respective original creators/contributors and are governed strictly by their original Figshare and Kaggle source licenses.
-- This repository does **not** redistribute third-party MRI images; users must obtain the datasets directly from the official public links listed above in accordance with their respective terms of use.
+> [!IMPORTANT]
+> **Notice for Peer Reviewers & Editorial Checks:**
+> - **No Author-Owned Clinical Data:** The authors did **not** acquire proprietary hospital MRI scans for this study; all evaluations use existing, publicly available, de-identified benchmarks.
+> - **MIT License Scope:** The repository's [MIT License](LICENSE) covers **only the QMA-Net source code** (`src/`, `tests/`), **not** the external MRI datasets.
+> - **Third-Party Data Terms:** The MRI images are not stored or redistributed in this GitHub repository (`data/` is excluded via `.gitignore`). Users must retrieve them directly from Cheng *et al.* ([Figshare](https://figshare.com/articles/dataset/brain_tumor_dataset/1512427)) and Nickparvar ([Kaggle](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset)) under their original repository licenses and citation terms.
+> - **Ethics Exemption:** Because all evaluated imaging collections are anonymized open-access repositories, institutional review board (IRB) review and informed consent did not apply.

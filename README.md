@@ -170,10 +170,13 @@ python -m unittest discover -s tests -v
 
 ---
 
-# 📜 License & Data Availability
+# 📜 License, Dataset Ownership & Data Availability
 
-- **Source Code License:** The QMA-Net source code (`src/`, `tests/`) is released for academic and research reproducibility under the [MIT License](LICENSE).
-- **Third-Party Dataset Attribution & Licensing:** The [MIT License](LICENSE) covers **only the QMA-Net source code** and does **not** apply to external medical imaging datasets. No raw MRI scans are owned or redistributed in this repository; all evaluated CE-MRI cohorts remain governed by their respective original third-party licenses and terms on Figshare (Cheng *et al.*, 2015) and Kaggle (Nickparvar, 2021). See [DATA.md](DATA.md) for direct retrieval links and cohort splits.
+- **Code License (MIT):** The [MIT License](LICENSE) in this repository applies **strictly to the QMA-Net source code and scripts** (`src/`, `tests/`), authored by the manuscript authors.
+- **Third-Party Datasets (Not Author-Owned / Not Under MIT):** This study **did not collect primary patient data** and **does not redistribute raw MRI scans** in this repository. All evaluations were conducted on pre-existing, de-identified open-access benchmarks:
+  - **Figshare CE-MRI (`3,064` slices, `233` subjects):** Published by Cheng *et al.* (2015) — [Figshare Dataset](https://figshare.com/articles/dataset/brain_tumor_dataset/1512427), governed by its original Figshare terms.
+  - **Multi-Center 4-Class CE-MRI (`7,200` scans):** Published by Nickparvar (2021) aggregating Figshare, SARTAJ, and Br35H — [Kaggle Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset), governed by its original Kaggle/upstream source terms.
+- **Ethical Approval:** Because both imaging collections are anonymized third-party public repositories, institutional review board (IRB) approval and patient informed consent were not required. See [DATA.md](DATA.md) for dataset provenance, directory structure, and cohort counts.
 
 ---
 
