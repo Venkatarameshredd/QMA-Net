@@ -172,8 +172,8 @@ python -m unittest discover -s tests -v
 
 # 📜 License & Data Availability
 
-- This codebase is released for academic and research reproducibility under the [MIT License](LICENSE).
-- All CE-MRI cohorts analyzed in the study are de-identified open datasets; see [DATA.md](DATA.md) for direct links and cohort splits.
+- **Source Code License:** The QMA-Net source code (`src/`, `tests/`) is released for academic and research reproducibility under the [MIT License](LICENSE).
+- **Third-Party Dataset Attribution & Licensing:** The [MIT License](LICENSE) covers **only the QMA-Net source code** and does **not** apply to external medical imaging datasets. No raw MRI scans are owned or redistributed in this repository; all evaluated CE-MRI cohorts remain governed by their respective original third-party licenses and terms on Figshare (Cheng *et al.*, 2015) and Kaggle (Nickparvar, 2021). See [DATA.md](DATA.md) for direct retrieval links and cohort splits.
 
 ---
 

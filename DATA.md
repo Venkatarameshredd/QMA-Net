@@ -66,3 +66,11 @@ Every MRI slice passes through a standardized deterministic pipeline before dual
 | **Total** | **720** | **7,200** |
 
 > **Note:** As all imaging collections analyzed in this study are anonymized open-access repositories, institutional review board approval and patient informed consent were not required.
+
+---
+
+# 📜 Third-Party Dataset Licensing & Attribution
+
+- The repository's [MIT License](LICENSE) applies **exclusively to the QMA-Net source code (`src/`, `tests/`)** and repository documentation.
+- Raw medical imaging scans from **Figshare CE-MRI** (Cheng *et al.*, 2015) and the **Multi-Center 4-Class CE-MRI Benchmark** (Nickparvar, 2021) remain the property of their respective original creators/contributors and are governed strictly by their original Figshare and Kaggle source licenses.
+- This repository does **not** redistribute third-party MRI images; users must obtain the datasets directly from the official public links listed above in accordance with their respective terms of use.
